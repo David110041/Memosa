@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Memosa</title>
+  <style>
+    :root {
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-color: #212529;
+      --border-color: #e9ecef;
+      --subtext-color: #6c757d;
+      --accent-color: #4f46e5;
+      --accent-hover: #4338ca;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      --grid-color: rgba(79, 70, 229, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-color: #f8fafc;
+      --border-color: #334155;
+      --subtext-color: #94a3b8;
+      --accent-color: #6366f1;
+      --accent-hover: #818cf8;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      --grid-color: rgba(99, 102, 241, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--accent-color);
+    }
+
+    .btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.825rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--subtext-color);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn.active {
+      background-color: var(--accent-color);
+      color: #ffffff;
+      border-color: var(--accent-color);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      display: flex;
+      flex: 1;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem;
+      gap: 1.5rem;
+    }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Draggable Resizable Scratchpad Card */
+    .memosa-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      height: 70vh;
+      min-height: 250px;
+      min-width: 280px;
+      overflow: hidden;
+      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      resize: both;
+    }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.4rem 0.5rem 0 0.5rem;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .tabs-list {
+      display: flex;
+      gap: 0.25rem;
+      align-items: flex-end;
+    }
+
+    .tab-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.6rem;
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--subtext-color);
+      cursor: pointer;
+      user-select: none;
+      max-width: 140px;
+    }
+
+    .tab-item:hover {
+      color: var(--text-color);
+    }
+
+    .tab-item.active {
+      background-color: var(--card-bg);
+      border-color: var(--border-color);
+      color: var(--text-color);
+    }
+
+    .tab-item .tab-title-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      font-family: inherit;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-item .close-tab {
+      background: none;
+      border: none;
+      color: var(--subtext-color);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .tab-item .close-tab:hover {
+      color: #ef4444;
+    }
+
+    .add-tab-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      margin-bottom: 2px;
+      margin-left: 0.25rem;
+    }
+
+    .add-tab-btn:hover {
+      background-color: var(--border-color);
+    }
+
+    /* Action bar for sharing */
+    .note-action-bar {
+      padding: 0.4rem 1rem 0 1rem;
+      background-color: var(--card-bg);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Full-window PIP Mode Rules */
+    .memosa-card.pip-mode {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+      border-radius: 0 !important;
+      resize: none !important;
+    }
+
+    .memosa-card.pip-mode .tabs-bar,
+    .memosa-card.pip-mode .note-action-bar,
+    .memosa-card.pip-mode .toolbar {
+      display: none !important;
+    }
+
+    .pip-toolbar {
+      display: none;
+      padding: 0.4rem 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .memosa-card.pip-mode .pip-toolbar {
+      display: flex;
+    }
+
+    .icon-btn {
+      font-size: 1rem;
+      padding: 0.2rem 0.5rem;
+      min-width: 32px;
+      justify-content: center;
+    }
+
+    .memosa-card.minimized {
+      height: 0;
+      min-height: 0;
+      border: none;
+      box-shadow: none;
+      resize: none;
+    }
+
+    .memosa-card.minimized .tabs-bar,
+    .memosa-card.minimized .note-action-bar,
+    .memosa-card.minimized .toolbar,
+    .memosa-card.minimized .editor-container,
+    .memosa-card.minimized .card-footer {
+      display: none;
+    }
+
+    /* Full Window PIP container */
+    .pip-body {
+      background: var(--bg-color) !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Square Mini Button Box for Collapsed PIP */
+    .pip-square-btn {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--card-bg);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      user-select: none;
+      border: 2px dashed var(--accent-color);
+      box-shadow: var(--shadow);
+    }
+
+    .pip-square-btn:hover {
+      background-color: var(--border-color);
+    }
+
+    .pip-square-active .scratchpad-card {
+      display: none !important;
+    }
+
+    .pip-square-active .pip-square-btn {
+      display: flex !important;
+    }
+
+    .toolbar {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      background-color: var(--card-bg);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .color-picker {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+    }
+
+    .color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-picker::-webkit-color-swatch { border: 1px solid var(--border-color); border-radius: 50%; }
+
+    .editor-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Grid Overlay */
+    .grid-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background-size: 20px 20px;
+      background-image: 
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+    }
+
+    .grid-overlay.visible {
+      opacity: 1;
+    }
+
+    textarea, canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    textarea {
+      padding: 1rem;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      z-index: 1;
+    }
+
+    canvas {
+      z-index: 3;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    canvas.active {
+      pointer-events: auto;
+    }
+
+    .image-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .pasted-image-wrapper {
+      position: absolute;
+      pointer-events: auto;
+      cursor: move;
+      user-select: none;
+      border: 2px dashed transparent;
+      border-radius: 4px;
+      padding: 2px;
+      touch-action: none;
+    }
+
+    .pasted-image-wrapper:hover,
+    .pasted-image-wrapper.selected {
+      border-color: var(--accent-color);
+    }
+
+    .pasted-image-wrapper img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      pointer-events: none;
+      border-radius: 4px;
+    }
+
+    .pasted-image-wrapper .delete-img-btn {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      line-height: 20px;
+      text-align: center;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .pasted-image-wrapper:hover .delete-img-btn,
+    .pasted-image-wrapper.selected .delete-img-btn {
+      display: block;
+    }
+
+    .memosa-card.pip-mode canvas {
+      pointer-events: none !important;
+    }
+
+    .card-footer {
+      padding: 0.5rem 1rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+      font-size: 0.75rem;
+      color: var(--subtext-color);
+      z-index: 4;
+    }
+
+    .stats {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .save-status {
+      font-style: italic;
+    }
+
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+    }
+
+    .adsense-placeholder {
+      width: 300px;
+      height: 600px;
+      background-color: var(--card-bg);
+      border: 2px dashed var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--subtext-color);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      border: 1px solid var(--accent-color);
+      box-shadow: var(--shadow);
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.25rem;
+      width: 90%;
+      max-width: 360px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .close-modal-btn {
+      background: none;
+      border: none;
+      color: var(--subtext-color);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .share-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .share-option-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .share-option-btn:hover {
+      border-color: var(--accent-color);
+      background: var(--card-bg);
+    }
+
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 900px) {
+      .container {
+        flex-direction: column;
+        padding: 0.5rem;
+        gap: 1rem;
+      }
+      .main-content {
+        width: 100%;
+      }
+      .memosa-card {
+        height: 65vh;
+        width: 100% !important;
+        resize: vertical;
+      }
+      .sidebar {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .adsense-placeholder {
+        width: 100%;
+        max-width: 100%;
+        height: 120px;
+      }
+      header {
+        padding: 0.5rem;
+      }
+      .btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+      }
+      .toolbar {
+        padding: 0.4rem;
+        gap: 0.4rem;
+      }
+      .toast {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">Memosa</div>
+    <div class="header-actions">
+      <button class="btn" id="newNoteGlobalBtn" title="Start New Note">+ New</button>
+      <button class="btn" id="pipBtn" title="Editable Floating Window">PiP</button>
+      <button class="btn" id="toggleCardBtn">Minimize</button>
+      <button class="btn" id="themeToggle">Theme</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-content">
+      <div class="memosa-card scratchpad-card" id="scratchpadCard">
+        
+        <!-- Editable Tabs Header -->
+        <div class="tabs-bar">
+          <div class="tabs-list" id="tabsList"></div>
+          <button class="add-tab-btn" id="addTabBtn" title="New Note">+</button>
+        </div>
+
+        <div class="note-action-bar">
+          <button class="btn" id="shareNoteBtn" title="Share note options">
+            <span>🔗 Share Note</span>
+          </button>
+        </div>
+
+        <!-- Standard Toolbar -->
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn active" id="textModeBtn">Text</button>
+            <button class="btn" id="penBtn">Pen</button>
+            <button class="btn" id="highlighterBtn">Highlighter</button>
+            <button class="btn" id="eraserBtn">Eraser</button>
+          </div>
+          <div class="toolbar-group">
+            <input type="color" id="colorPicker" class="color-picker" value="#000000">
+          </div>
+          <div class="toolbar-group">
+            <input type="range" id="sizePicker" min="1" max="30" value="3" style="width: 60px;">
+          </div>
+          <div class="toolbar-group">
+            <button class="btn" id="gridToggleBtn" title="Toggle Gridlines">Grid</button>
+          </div>
+          <div class="toolbar-group" style="margin-left: auto;">
+            <button class="btn" id="undoBtn" disabled title="Undo">↺</button>
+            <button class="btn" id="redoBtn" disabled title="Redo">↻</button>
+            <button class="btn" id="clearCanvasBtn">Clear</button>
+          </div>
+        </div>
+
+        <!-- Compact PIP Toolbar -->
+        <div class="pip-toolbar">
+          <button class="btn" id="pipNewNoteBtn" title="Create New Note">+ New Note</button>
+          <button class="btn icon-btn" id="pipUndoBtn" disabled title="Undo">↺</button>
+          <button class="btn icon-btn" id="pipRedoBtn" disabled title="Redo">↻</button>
+          <button class="btn icon-btn" id="pipMinimizeBtn" title="Collapse PIP window" style="margin-left: auto;">⊙</button>
+        </div>
+
+        <div class="editor-container" id="editorContainer">
+          <div class="grid-overlay" id="gridOverlay"></div>
+          <textarea id="noteInput" placeholder="Start typing notes or paste images (Ctrl+V)..."></textarea>
+          <div class="image-layer" id="imageLayer"></div>
+          <canvas id="drawingCanvas"></canvas>
+        </div>
+
+        <div class="card-footer">
+          <div class="stats">
+            <span id="wordCount">0 Words</span>
+            <span id="charCount">0 Chars</span>
+          </div>
+          <div class="save-status" id="saveStatus">Saved</div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="adsense-placeholder">
+        <span>Ad Placement</span>
+        <small style="margin-top: 0.25rem;">Sidebar Container</small>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Share Options Modal -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Share Note</div>
+        <button class="close-modal-btn" id="closeShareModal">&times;</button>
+      </div>
+      <div class="share-options">
+        <button class="share-option-btn" id="shareWhatsappBtn">
+          <span>📱 WhatsApp</span>
+        </button>
+        <button class="share-option-btn" id="shareMailBtn">
+          <span>✉️ Email</span>
+        </button>
+        <button class="share-option-btn" id="copyLinkBtn">
+          <span>🔗 Copy Link</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastNotification">Link copied to clipboard!</div>
+
+  <!-- Square Mini Button for Collapsed PIP -->
+  <div class="pip-square-btn" id="pipSquareBtn" title="Click to Expand Memosa">📝</div>
+
+  <script>
+    const noteInput = document.getElementById('noteInput');
+    const tabsList = document.getElementById('tabsList');
+    const addTabBtn = document.getElementById('addTabBtn');
+    const newNoteGlobalBtn = document.getElementById('newNoteGlobalBtn');
+    const pipNewNoteBtn = document.getElementById('pipNewNoteBtn');
+    const pipMinimizeBtn = document.getElementById('pipMinimizeBtn');
+    const pipSquareBtn = document.getElementById('pipSquareBtn');
+    
+    const editorContainer = document.getElementById('editorContainer');
+    const gridOverlay = document.getElementById('gridOverlay');
+    const imageLayer = document.getElementById('imageLayer');
+    const gridToggleBtn = document.getElementById('gridToggleBtn');
+    const shareNoteBtn = document.getElementById('shareNoteBtn');
+    const toastNotification = document.getElementById('toastNotification');
+
+    const shareModal = document.getElementById('shareModal');
+    const closeShareModal = document.getElementById('closeShareModal');
+    const shareWhatsappBtn = document.getElementById('shareWhatsappBtn');
+    const shareMailBtn = document.getElementById('shareMailBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const wordCountDisplay = document.getElementById('wordCount');
+    const charCountDisplay = document.getElementById('charCount');
+    const saveStatusDisplay = document.getElementById('saveStatus');
+    const themeToggleBtn = document.getElementById('themeToggle');
+    
+    const toggleCardBtn = document.getElementById('toggleCardBtn');
+    const scratchpadCard = document.getElementById('scratchpadCard');
+    const pipBtn = document.getElementById('pipBtn');
+    
+    const textModeBtn = document.getElementById('textModeBtn');
+    const penBtn = document.getElementById('penBtn');
+    const highlighterBtn = document.getElementById('highlighterBtn');
+    const eraserBtn = document.getElementById('eraserBtn');
+    const colorPicker = document.getElementById('colorPicker');
+    const sizePicker = document.getElementById('sizePicker');
+    const clearCanvasBtn = document.getElementById('clearCanvasBtn');
+
+    const undoBtn = document.getElementById('undoBtn');
+    const redoBtn = document.getElementById('redoBtn');
+    const pipUndoBtn = document.getElementById('pipUndoBtn');
+    const pipRedoBtn = document.getElementById('pipRedoBtn');
+
+    let currentTool = 'text'; 
+    let isDrawing = false;
+    let saveTimeout;
+    let pipWindow = null;
+    let gridVisible = false;
+
+    let files = [];
+    let activeFileId = null;
+
+    const MAX_HISTORY = 30;
+    let historyStack = [];
+    let historyIndex = -1;
+    let isHistoryAction = false;
+
+    // Automatic Canvas Resize Observer
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+    resizeObserver.observe(scratchpadCard);
+
+    function checkSharedNoteImport() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const sharedData = urlParams.get('note');
+      
+      if (sharedData) {
+        try {
+          const decompressed = decodeURIComponent(atob(sharedData));
+          const parsedNote = JSON.parse(decompressed);
+          
+          if (parsedNote && parsedNote.title) {
+            const importedFile = {
+              id: 'shared_' + Date.now(),
+              title: parsedNote.title + ' (Shared)',
+              text: parsedNote.text || '',
+              drawing: parsedNote.drawing || '',
+              images: parsedNote.images || []
+            };
+            
+            files.unshift(importedFile);
+            activeFileId = importedFile.id;
+            saveFilesToStorage();
+            
+            window.history.replaceState({}, document.title, window.location.pathname);
+            showToast('Shared note imported successfully!');
+            return true;
+          }
+        } catch (e) {
+          console.error('Failed to import shared note:', e);
+        }
+      }
+      return false;
+    }
+
+    function initFiles() {
+      const imported = checkSharedNoteImport();
+
+      if (!imported) {
+        const savedFiles = localStorage.getItem('memosa_files');
+        if (savedFiles) {
+          try {
+            files = JSON.parse(savedFiles);
+          } catch(e) {
+            files = [];
+          }
+        }
+      }
+
+      if (!files || files.length === 0) {
+        const defaultFile = {
+          id: 'file_' + Date.now(),
+          title: 'Untitled Note',
+          text: '',
+          drawing: '',
+          images: []
+        };
+        files = [defaultFile];
+      }
+
+      if (!activeFileId) {
+        activeFileId = files[0].id;
+      }
+
+      renderTabs();
+      loadFile(activeFileId);
+    }
+
+    function saveFilesToStorage() {
+      localStorage.setItem('memosa_files', JSON.stringify(files));
+    }
+
+    function renderTabs() {
+      tabsList.innerHTML = '';
+      files.forEach(file => {
+        const tabEl = document.createElement('div');
+        tabEl.className = `tab-item ${file.id === activeFileId ? 'active' : ''}`;
+        
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.className = 'tab-title-input';
+        titleInput.value = file.title || 'Untitled Note';
+        
+        titleInput.addEventListener('input', (e) => {
+          file.title = e.target.value.trim() || 'Untitled Note';
+          triggerAutoSave();
+        });
+
+        titleInput.addEventListener('click', (e) => {
+          if (file.id !== activeFileId) {
+            switchToFile(file.id);
+          }
+        });
+
+        tabEl.appendChild(titleInput);
+
+        if (files.length > 1) {
+          const closeBtn = document.createElement('button');
+          closeBtn.className = 'close-tab';
+          closeBtn.innerHTML = '&times;';
+          closeBtn.title = 'Delete Note';
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteFile(file.id);
+          });
+          tabEl.appendChild(closeBtn);
+        }
+
+        tabEl.addEventListener('click', (e) => {
+          if (e.target !== titleInput && file.id !== activeFileId) {
+            switchToFile(file.id);
+          }
+        });
+
+        tabsList.appendChild(tabEl);
+      });
+    }
+
+    function loadFile(fileId) {
+      const file = files.find(f => f.id === fileId);
+      if (!file) return;
+
+      activeFileId = fileId;
+      noteInput.value = file.text || '';
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (file.drawing) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0);
+          resetHistory();
+        };
+        img.src = file.drawing;
+      } else {
+        resetHistory();
+      }
+
+      renderImages(file.images || []);
+      updateCounts();
+      renderTabs();
+    }
+
+    function createNewFile() {
+      updateActiveFileData();
+      saveFilesToStorage();
+
+      const newFile = {
+        id: 'file_' + Date.now(),
+        title: 'Untitled Note',
+        text: '',
+        drawing: '',
+        images: []
+      };
+      files.push(newFile);
+      saveFilesToStorage();
+      switchToFile(newFile.id);
+    }
+
+    function deleteFile(fileId) {
+      if (files.length <= 1) return;
+      files = files.filter(f => f.id !== fileId);
+      if (activeFileId === fileId) {
+        activeFileId = files[0].id;
+      }
+      saveFilesToStorage();
+      renderTabs();
+      loadFile(activeFileId);
+    }
+
+    function switchToFile(fileId) {
+      updateActiveFileData();
+      saveFilesToStorage();
+      loadFile(fileId);
+    }
+
+    function updateActiveFileData() {
+      const file = files.find(f => f.id === activeFileId);
+      if (file) {
+        file.text = noteInput.value;
+        file.drawing = canvas.toDataURL();
+        file.images = getImagesData();
+      }
+    }
+
+    gridToggleBtn.addEventListener('click', () => {
+      gridVisible = !gridVisible;
+      gridOverlay.classList.toggle('visible', gridVisible);
+      gridToggleBtn.classList.toggle('active', gridVisible);
+    });
+
+    noteInput.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (let item of items) {
+        if (item.type.indexOf('image') === 0) {
+          const blob = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            addImageToContainer(event.target.result, 20, 20);
+            triggerAutoSave();
+            saveState();
+          };
+          reader.readAsDataURL(blob);
+        }
+      }
+    });
+
+    function addImageToContainer(src, x, y) {
+      const imgData = {
+        id: 'img_' + Date.now(),
+        src: src,
+        x: x,
+        y: y
+      };
+      createImageElement(imgData);
+    }
+
+    function createImageElement(imgData) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'pasted-image-wrapper';
+      wrapper.dataset.id = imgData.id;
+      wrapper.style.left = imgData.x + 'px';
+      wrapper.style.top = imgData.y + 'px';
+
+      const img = document.createElement('img');
+      img.src = imgData.src;
+      img.style.maxWidth = '200px';
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'delete-img-btn';
+      deleteBtn.innerHTML = '&times;';
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wrapper.remove();
+        triggerAutoSave();
+        saveState();
+      });
+
+      wrapper.appendChild(img);
+      wrapper.appendChild(deleteBtn);
+      imageLayer.appendChild(wrapper);
+
+      makeImageDraggable(wrapper);
+    }
+
+    function makeImageDraggable(wrapper) {
+      let isDragging = false;
+      let startX, startY, initialLeft, initialTop;
+
+      const handleStart = (e) => {
+        if (e.target.classList.contains('delete-img-btn')) return;
+        isDragging = true;
+        gridOverlay.classList.add('visible');
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        startX = clientX;
+        startY = clientY;
+        initialLeft = parseInt(wrapper.style.left, 10) || 0;
+        initialTop = parseInt(wrapper.style.top, 10) || 0;
+
+        document.addEventListener('mousemove', handleMove);
+        document.addEventListener('touchmove', handleMove, { passive: false });
+        document.addEventListener('mouseup', handleEnd);
+        document.addEventListener('touchend', handleEnd);
+      };
+
+      const handleMove = (e) => {
+        if (!isDragging) return;
+        if (e.touches) e.preventDefault();
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        let rawX = initialLeft + dx;
+        let rawY = initialTop + dy;
+
+        if (gridVisible) {
+          rawX = Math.round(rawX / 20) * 20;
+          rawY = Math.round(rawY / 20) * 20;
+        }
+
+        wrapper.style.left = rawX + 'px';
+        wrapper.style.top = rawY + 'px';
+      };
+
+      const handleEnd = () => {
+        if (isDragging) {
+          isDragging = false;
+          if (!gridVisible) gridOverlay.classList.remove('visible');
+          document.removeEventListener('mousemove', handleMove);
+          document.removeEventListener('touchmove', handleMove);
+          document.removeEventListener('mouseup', handleEnd);
+          document.removeEventListener('touchend', handleEnd);
+          triggerAutoSave();
+          saveState();
+        }
+      };
+
+      wrapper.addEventListener('mousedown', handleStart);
+      wrapper.addEventListener('touchstart', handleStart, { passive: true });
+    }
+
+    function renderImages(imagesArray) {
+      imageLayer.innerHTML = '';
+      imagesArray.forEach(imgData => createImageElement(imgData));
+    }
+
+    function getImagesData() {
+      const wrappers = imageLayer.querySelectorAll('.pasted-image-wrapper');
+      const imagesArray = [];
+      wrappers.forEach(wrap => {
+        imagesArray.push({
+          id: wrap.dataset.id,
+          src: wrap.querySelector('img').src,
+          x: parseInt(wrap.style.left, 10) || 0,
+          y: parseInt(wrap.style.top, 10) || 0
+        });
+      });
+      return imagesArray;
+    }
+
+    // Share Options & Modal Logic
+    function getShareableUrl() {
+      updateActiveFileData();
+      const currentFile = files.find(f => f.id === activeFileId);
+      if (!currentFile) return null;
+
+      const shareablePayload = {
+        title: currentFile.title,
+        text: currentFile.text,
+        drawing: currentFile.drawing,
+        images: currentFile.images
+      };
+
+      try {
+        const jsonString = JSON.stringify(shareablePayload);
+        const encoded = btoa(encodeURIComponent(jsonString));
+        const baseUrl = window.location.origin + window.location.pathname;
+        return `${baseUrl}?note=${encoded}`;
+      } catch (err) {
+        console.error('Share url creation error:', err);
+        return null;
+      }
+    }
+
+    shareNoteBtn.addEventListener('click', () => {
+      shareModal.classList.add('active');
+    });
+
+    closeShareModal.addEventListener('click', () => {
+      shareModal.classList.remove('active');
+    });
+
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) {
+        shareModal.classList.remove('active');
+      }
+    });
+
+    copyLinkBtn.addEventListener('click', () => {
+      const url = getShareableUrl();
+      if (url) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Share link copied to clipboard!');
+          shareModal.classList.remove('active');
+        }).catch(() => {
+          showToast('Failed to copy link.');
+        });
+      } else {
+        showToast('Note too large to generate link.');
+      }
+    });
+
+    shareWhatsappBtn.addEventListener('click', () => {
+      const url = getShareableUrl();
+      if (url) {
+        const file = files.find(f => f.id === activeFileId);
+        const text = encodeURIComponent(`Check out my note "${file ? file.title : 'Note'}": ${url}`);
+        window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+        shareModal.classList.remove('active');
+      } else {
+        showToast('Note too large to share via WhatsApp.');
+      }
+    });
+
+    shareMailBtn.addEventListener('click', () => {
+      const url = getShareableUrl();
+      if (url) {
+        const file = files.find(f => f.id === activeFileId);
+        const subject = encodeURIComponent(`Shared Note: ${file ? file.title : 'Untitled Note'}`);
+        const body = encodeURIComponent(`Hi,\n\nHere is a shared note for you:\n${url}`);
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        shareModal.classList.remove('active');
+      } else {
+        showToast('Note too large to share via Mail.');
+      }
+    });
+
+    function showToast(msg) {
+      toastNotification.textContent = msg;
+      toastNotification.classList.add('show');
+      setTimeout(() => {
+        toastNotification.classList.remove('show');
+      }, 3000);
+    }
+
+    function resetHistory() {
+      historyStack = [];
+      historyIndex = -1;
+      saveState();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCtx.drawImage(canvas, 0, 0);
+
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      
+      ctx.drawImage(tempCanvas, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function saveState() {
+      if (isHistoryAction) return;
+
+      const currentState = {
+        text: noteInput.value,
+        drawing: canvas.toDataURL(),
+        images: getImagesData()
+      };
+
+      if (historyIndex < historyStack.length - 1) {
+        historyStack = historyStack.slice(0, historyIndex + 1);
+      }
+
+      historyStack.push(currentState);
+      if (historyStack.length > MAX_HISTORY) {
+        historyStack.shift();
+      } else {
+        historyIndex++;
+      }
+
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      const canUndo = historyIndex > 0;
+      const canRedo = historyIndex < historyStack.length - 1;
+
+      undoBtn.disabled = !canUndo;
+      pipUndoBtn.disabled = !canUndo;
+      redoBtn.disabled = !canRedo;
+      pipRedoBtn.disabled = !canRedo;
+    }
+
+    function applyState(index) {
+      if (index < 0 || index >= historyStack.length) return;
+
+      isHistoryAction = true;
+      historyIndex = index;
+
+      const state = historyStack[historyIndex];
+      noteInput.value = state.text;
+      renderImages(state.images || []);
+      updateCounts();
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        isHistoryAction = false;
+        triggerAutoSave();
+      };
+      img.src = state.drawing;
+
+      updateUndoRedoButtons();
+    }
+
+    function undo() {
+      if (historyIndex > 0) {
+        applyState(historyIndex - 1);
+      }
+    }
+
+    function redo() {
+      if (historyIndex < historyStack.length - 1) {
+        applyState(historyIndex + 1);
+      }
+    }
+
+    undoBtn.addEventListener('click', undo);
+    pipUndoBtn.addEventListener('click', undo);
+    redoBtn.addEventListener('click', redo);
+    pipRedoBtn.addEventListener('click', redo);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      initFiles();
+
+      const savedTheme = localStorage.getItem('memosa_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      if (savedTheme === 'dark' && colorPicker.value === '#000000') {
+        colorPicker.value = '#ffffff';
+      }
+    });
+
+    noteInput.addEventListener('input', () => {
+      updateCounts();
+      triggerAutoSave();
+      saveStateDebounced();
+    });
+
+    addTabBtn.addEventListener('click', createNewFile);
+    newNoteGlobalBtn.addEventListener('click', createNewFile);
+    pipNewNoteBtn.addEventListener('click', createNewFile);
+
+    let debounceTimeout;
+    function saveStateDebounced() {
+      clearTimeout(debounceTimeout);
+      debounceTimeout = setTimeout(() => {
+        saveState();
+      }, 400);
+    }
+
+    function triggerAutoSave() {
+      saveStatusDisplay.textContent = 'Saving...';
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        updateActiveFileData();
+        saveFilesToStorage();
+        saveStatusDisplay.textContent = 'Saved';
+      }, 500);
+    }
+
+    function updateCounts() {
+      const text = noteInput.value;
+      const characters = text.length;
+      const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+      charCountDisplay.textContent = `${characters} Chars`;
+      wordCountDisplay.textContent = `${words} Words`;
+    }
+
+    function getCanvasCoordinates(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function startDrawing(e) {
+      if (currentTool === 'text' || scratchpadCard.classList.contains('pip-mode')) return;
+      isDrawing = true;
+      const coords = getCanvasCoordinates(e);
+      ctx.beginPath();
+      ctx.moveTo(coords.x, coords.y);
+    }
+
+    function draw(e) {
+      if (!isDrawing || currentTool === 'text' || scratchpadCard.classList.contains('pip-mode')) return;
+
+      const coords = getCanvasCoordinates(e);
+      ctx.lineWidth = sizePicker.value;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (currentTool === 'pen') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = colorPicker.value;
+        ctx.globalAlpha = 1.0;
+      } else if (currentTool === 'highlighter') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = colorPicker.value;
+        ctx.globalAlpha = 0.3;
+      } else if (currentTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalAlpha = 1.0;
+      }
+
+      ctx.lineTo(coords.x, coords.y);
+      ctx.stroke();
+    }
+
+    function stopDrawing() {
+      if (isDrawing) {
+        isDrawing = false;
+        ctx.closePath();
+        triggerAutoSave();
+        saveState();
+      }
+    }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseleave', stopDrawing);
+
+    canvas.addEventListener('touchstart', (e) => {
+      startDrawing(e);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      draw(e);
+    }, { passive: true });
+    canvas.addEventListener('touchend', stopDrawing);
+
+    function setTool(tool) {
+      currentTool = tool;
+      [textModeBtn, penBtn, highlighterBtn, eraserBtn].forEach(btn => btn.classList.remove('active'));
+      
+      if (tool === 'text') {
+        textModeBtn.classList.add('active');
+        canvas.classList.remove('active');
+      } else {
+        canvas.classList.add('active');
+        if (tool === 'pen') penBtn.classList.add('active');
+        if (tool === 'highlighter') highlighterBtn.classList.add('active');
+        if (tool === 'eraser') eraserBtn.classList.add('active');
+      }
+    }
+
+    textModeBtn.addEventListener('click', () => setTool('text'));
+    penBtn.addEventListener('click', () => setTool('pen'));
+    highlighterBtn.addEventListener('click', () => setTool('highlighter'));
+    eraserBtn.addEventListener('click', () => setTool('eraser'));
+
+    clearCanvasBtn.addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      triggerAutoSave();
+      saveState();
+    });
+
+    toggleCardBtn.addEventListener('click', () => {
+      const isMinimized = scratchpadCard.classList.toggle('minimized');
+      if (isMinimized) {
+        toggleCardBtn.textContent = 'Maximize';
+      } else {
+        toggleCardBtn.textContent = 'Minimize';
+        setTimeout(resizeCanvas, 305);
+      }
+    });
+
+    themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('memosa_theme', newTheme);
+      
+      if (pipWindow) {
+        pipWindow.document.documentElement.setAttribute('data-theme', newTheme);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    // PiP Mode Logic
+    pipBtn.addEventListener('click', async () => {
+      if (!('documentPictureInPicture' in window)) {
+        alert('Document Picture-in-Picture API is not supported in your browser. Please use Chrome 116+ or Edge on desktop.');
+        return;
+      }
+
+      if (pipWindow) {
+        pipWindow.close();
+        return;
+      }
+
+      try {
+        pipWindow = await window.documentPictureInPicture.requestWindow({
+          width: 380,
+          height: 320,
+        });
+
+        Array.from(document.styleSheets).forEach((styleSheet) => {
+          try {
+            const cssRules = Array.from(styleSheet.cssRules).map((rule) => rule.cssText).join('');
+            const style = document.createElement('style');
+            style.textContent = cssRules;
+            pipWindow.document.head.appendChild(style);
+          } catch (e) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = styleSheet.type;
+            link.href = styleSheet.href;
+            pipWindow.document.head.appendChild(link);
+          }
+        });
+
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        pipWindow.document.documentElement.setAttribute('data-theme', currentTheme);
+        pipWindow.document.body.classList.add('pip-body');
+
+        scratchpadCard.classList.add('pip-mode');
+
+        pipWindow.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            undo();
+          } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
+            e.preventDefault();
+            redo();
+          }
+        });
+
+        pipWindow.document.body.appendChild(scratchpadCard);
+        pipWindow.document.body.appendChild(pipSquareBtn);
+
+        setTimeout(() => {
+          resizeCanvas();
+          noteInput.focus();
+        }, 100);
+
+        pipWindow.addEventListener('pagehide', () => {
+          scratchpadCard.classList.remove('pip-mode');
+          pipWindow.document.body.classList.remove('pip-square-active');
+          const mainContentContainer = document.querySelector('.main-content');
+          if (mainContentContainer) {
+            mainContentContainer.appendChild(scratchpadCard);
+            setTimeout(resizeCanvas, 100);
+          }
+          document.body.appendChild(pipSquareBtn);
+          pipWindow = null;
+        });
+
+      } catch (err) {
+        console.error('Failed to open PIP window:', err);
+      }
+    });
+
+    pipMinimizeBtn.addEventListener('click', () => {
+      if (pipWindow) {
+        pipWindow.document.body.classList.add('pip-square-active');
+        pipWindow.resizeTo(100, 100);
+      }
+    });
+
+    pipSquareBtn.addEventListener('click', () => {
+      if (pipWindow) {
+        pipWindow.document.body.classList.remove('pip-square-active');
+        pipWindow.resizeTo(380, 320);
+        setTimeout(resizeCanvas, 100);
+      }
+    });
+  </script>
+</body>
+</html>
